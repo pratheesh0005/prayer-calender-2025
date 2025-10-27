@@ -1,0 +1,355 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2e8b57">
+<meta name="description" content="Daily Prayer Checklist - Track your daily prayers with ease">
+<title>Pray Daily</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Pray%20Daily%22,%22short_name%22:%22Pray%20Daily%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%232e8b57%22,%22orientation%22:%22portrait-primary%22,%22icons%22:[{%22src%22:%22data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/%22,%22sizes%22:%22192x192%22,%22type%22:%22image/jpeg%22}]}">
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body { 
+    font-family: Arial, sans-serif; 
+    background: #f0f8ff; 
+    padding: 10px; 
+    margin: 0;
+    transition: background 0.3s, color 0.3s;
+}
+body.dark { background: #121212; color: #ddd; }
+h1 { 
+    color: #2e8b57; 
+    text-align: center; 
+    font-size: 2rem;
+}
+body.dark h1 { color: #7fff7f; }
+#darkModeToggle {
+    display:block;
+    margin:10px auto 20px auto;
+    padding:8px 20px;
+    background:#555;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    transition: 0.2s;
+}
+#darkModeToggle:hover { background:#333; }
+#summary { 
+    margin: 10px 0; 
+    font-size: 1.2rem; 
+    font-weight: bold; 
+    color: #2e8b57; 
+    text-align: center; 
+}
+body.dark #summary { color: #7fff7f; }
+#progressContainer { 
+    width: 100%; 
+    background-color: #ddd; 
+    border-radius: 20px; 
+    margin: 10px 0 20px 0; 
+    height: 25px; 
+}
+body.dark #progressContainer { background:#333; }
+#progressBar { 
+    height: 100%; 
+    width: 0%; 
+    background-color: #4caf50; 
+    border-radius: 20px; 
+    text-align: center; 
+    line-height: 25px; 
+    color: white; 
+    font-weight: bold; 
+    transition: width 0.6s ease; 
+}
+.tabs { 
+    display: flex; 
+    justify-content: center; 
+    flex-wrap: wrap; 
+    margin-bottom: 0; 
+}
+.tab { 
+    background-color: #e0f5ff; 
+    border: 1px solid #1e90ff; 
+    border-bottom: none; 
+    border-radius: 10px 10px 0 0; 
+    padding: 8px 15px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    color: #1e90ff; 
+    margin: 2px; 
+    transition: all 0.3s ease; 
+    flex: 1 1 30%;
+    text-align: center;
+}
+.tab.active { 
+    background-color: #1e90ff; 
+    color: white; 
+    transform: scale(1.05); 
+}
+body.dark .tab { background:#333; color:#7fff7f; border-color:#7fff7f; }
+body.dark .tab.active { background:#7fff7f; color:#121212; }
+
+.tabContent { 
+    display: none; 
+    opacity: 0; 
+    background-color: white; 
+    border: 2px solid #1e90ff; 
+    border-radius: 0 0 10px 10px; 
+    padding: 10px; 
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1); 
+    transition: opacity 0.6s ease, transform 0.6s ease, background 0.3s, color 0.3s; 
+    transform: translateY(15px); 
+}
+.tabContent.active { display: block; opacity: 1; transform: translateY(0); }
+body.dark .tabContent { background:#222; border-color:#7fff7f; color:#ddd; box-shadow:none; }
+
+.task { 
+    margin: 10px 0; 
+    padding: 12px; 
+    border: 1px solid #2e8b57; 
+    border-radius: 5px; 
+    background-color: #e6ffe6; 
+    transition: transform 0.3s ease, background 0.3s, color 0.3s; 
+    font-size: 1rem;
+}
+.task:hover { transform: scale(1.02); }
+.task.locked { background-color: #f2f2f2; color: #555; }
+body.dark .task { background:#333; border-color:#7fff7f; color:#ddd; }
+body.dark .task.locked { background:#444; color:#888; }
+
+.completed { color: green; font-weight: bold; }
+.not-completed { color: red; font-weight: bold; }
+.today { border: 2px solid #ff8c00; background-color: #fffacd; }
+body.dark .today { border-color:#ffa500; background:#555; }
+
+.message { margin-top: 5px; font-weight: bold; }
+
+#loginContainer { text-align: center; margin-top: 30px; padding: 10px; }
+#loginContainer input { padding: 12px; margin: 8px 0; border: 1px solid #1e90ff; border-radius: 5px; width: 90%; max-width: 300px; font-size: 1rem; }
+body.dark #loginContainer input { border-color:#7fff7f; background:#333; color:#ddd; }
+
+#loginContainer button { padding: 10px 25px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: transform 0.2s ease; }
+#loginContainer button:hover { transform: scale(1.05); }
+#signInBtn { background-color: #1e90ff; color: white; }
+#signInBtn:hover { background-color: #187bcd; }
+#createAccountBtn { background-color: #32cd32; color: white; }
+#createAccountBtn:hover { background-color: #28a428; }
+
+#userStatus { text-align: center; font-size: 1.1rem; margin-top: 10px; font-weight: bold; }
+#signOutBtn, #exitBtn { display: block; margin: 10px auto; padding: 10px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: transform 0.2s ease; color: white; }
+#signOutBtn { background-color: #ff4500; }
+#signOutBtn:hover { background-color: #e03e00; transform: scale(1.05); }
+#exitBtn { background-color: #555; }
+#exitBtn:hover { background-color: #333; transform: scale(1.05); }
+
+#blessMessage { text-align: center; font-size: 1.2rem; font-weight: bold; color: #ff8c00; margin-top: 15px; }
+body.dark #blessMessage { color:#ffa500; }
+
+@media(max-width:600px){
+    .tab { flex: 1 1 100%; margin-bottom: 5px; }
+    .task { font-size: 0.95rem; padding: 10px; }
+    #loginContainer input, #loginContainer button { width: 95%; }
+}
+</style>
+</head>
+<body>
+
+<h1>Pray Daily</h1>
+<button id="darkModeToggle">Toggle Dark Mode</button>
+
+<div id="loginContainer">
+    <h2>Sign In or Create Account</h2>
+    <input type="text" id="username" placeholder="Enter Username"><br>
+    <input type="password" id="password" placeholder="Enter Password"><br>
+    <button id="signInBtn">Sign In</button>
+    <button id="createAccountBtn">Create Account</button>
+    <div id="loginMessage"></div>
+</div>
+
+<div id="app" style="display:none;">
+    <div id="summary"></div>
+    <div id="progressContainer">
+        <div id="progressBar">0%</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="previous">Previous Tasks</div>
+        <div class="tab" data-tab="today">Today's Task</div>
+        <div class="tab" data-tab="upcoming">Upcoming Tasks</div>
+    </div>
+
+    <div id="previous" class="tabContent active"></div>
+    <div id="today" class="tabContent"></div>
+    <div id="upcoming" class="tabContent"></div>
+
+    <div id="userStatus"></div>
+    <div id="blessMessage"></div>
+    <button id="signOutBtn">Sign Out</button>
+    <button id="exitBtn">Exit</button>
+</div>
+
+<script>
+if('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('data:application/javascript,self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(clients.claim()));');
+}
+
+let currentUser = null;
+
+// Dark Mode Toggle
+document.getElementById('darkModeToggle').addEventListener('click', ()=>{
+    document.body.classList.toggle('dark');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+});
+
+// Load dark mode preference
+if(localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark');
+}
+
+// Initialize App
+function initializeApp() {
+    const startDate = new Date("2025-10-27");
+    const endDate = new Date("2026-01-01");
+    const today = new Date(); today.setHours(0,0,0,0);
+    let savedData = JSON.parse(localStorage.getItem(`prayerChecklist_${currentUser}`)) || {};
+
+    const summaryDiv = document.getElementById('summary');
+    const progressBar = document.getElementById('progressBar');
+    const userStatus = document.getElementById('userStatus');
+    const blessMessage = document.getElementById('blessMessage');
+
+    function updateSummary() {
+        const totalDays = Math.floor((endDate - startDate) / (1000*60*60*24)) + 1;
+        const completedDays = Object.values(savedData).filter(v=>v).length;
+        summaryDiv.textContent = `Days Completed: ${completedDays} / ${totalDays}`;
+        const percent = Math.round((completedDays/totalDays)*100);
+        progressBar.style.width = percent + '%';
+        progressBar.textContent = percent + '%';
+    }
+
+    function createTask(date) {
+        const div = document.createElement('div');
+        div.className = 'task';
+        const dateStr = date.toLocaleDateString();
+        div.innerHTML = `<label><input type="checkbox" id="task-${dateStr}"> Pray on ${dateStr}</label>
+                         <div class="message" id="msg-${dateStr}"></div>`;
+        const cb = div.querySelector('input');
+        const msg = div.querySelector('.message');
+
+        if(date < today){
+            cb.disabled = true;
+            div.classList.add('locked');
+            msg.textContent = savedData[dateStr] ? "Finished ✅" : "Not finished ❌";
+            msg.className = savedData[dateStr] ? "message completed" : "message not-completed";
+        } else if(date.getTime() === today.getTime()){
+            div.classList.add('today');
+            if(savedData[dateStr]) cb.checked = true;
+            msg.textContent = savedData[dateStr] ? "Finished ✅" : "Not finished ❌";
+
+            cb.addEventListener('change', ()=>{
+                savedData[dateStr]=cb.checked;
+                localStorage.setItem(`prayerChecklist_${currentUser}`, JSON.stringify(savedData));
+                updateSummary();
+                if(cb.checked){
+                    msg.textContent="Finished ✅";
+                    msg.className="message completed";
+                    userStatus.textContent=`${currentUser}: finished`;
+                    userStatus.style.color="green";
+                    blessMessage.textContent=`God bless you, ${currentUser}! You have completed today's prayer ✅`;
+                } else {
+                    msg.textContent="Not finished ❌";
+                    msg.className="message not-completed";
+                    userStatus.textContent=`${currentUser}: not finished`;
+                    userStatus.style.color="red";
+                    blessMessage.textContent='';
+                }
+            });
+        } else {
+            cb.disabled = true;
+            div.classList.add('locked');
+            msg.textContent="Future day — will unlock later.";
+        }
+        return div;
+    }
+
+    const prev = document.getElementById('previous');
+    const tod = document.getElementById('today');
+    const upc = document.getElementById('upcoming');
+    prev.innerHTML=""; tod.innerHTML=""; upc.innerHTML="";
+    blessMessage.textContent='';
+
+    for(let d=new Date(startDate); d<today; d.setDate(d.getDate()+1))
+        prev.appendChild(createTask(new Date(d)));
+    tod.appendChild(createTask(new Date(today)));
+    for(let d=new Date(today); d<=endDate; d.setDate(d.getDate()+1))
+        if(d.getTime()!==today.getTime())
+            upc.appendChild(createTask(new Date(d)));
+
+    updateSummary();
+
+    document.querySelectorAll('.tab').forEach(tab=>{
+        tab.addEventListener('click', ()=>{
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+            document.querySelectorAll('.tabContent').forEach(c=>c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+    });
+}
+
+// Create Account
+document.getElementById('createAccountBtn').addEventListener('click', ()=>{
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const msg = document.getElementById('loginMessage');
+    if(!username || !password){ msg.textContent="Enter both username & password"; msg.style.color="red"; return; }
+    let users = JSON.parse(localStorage.getItem('users'))||{};
+    if(users[username]) { msg.textContent="User exists, please Sign In"; msg.style.color="red"; return; }
+    users[username] = { password: password };
+    localStorage.setItem('users', JSON.stringify(users));
+    localStorage.setItem(`prayerChecklist_${username}`, JSON.stringify({}));
+    msg.textContent="Account created! You can Sign In now."; msg.style.color="green";
+});
+
+// Sign In
+document.getElementById('signInBtn').addEventListener('click', ()=>{
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const msg = document.getElementById('loginMessage');
+    if(!username || !password){ msg.textContent="Enter both username & password"; msg.style.color="red"; return; }
+    let users = JSON.parse(localStorage.getItem('users'))||{};
+    if(!users[username]){ msg.textContent="User not found! Create Account first."; msg.style.color="red"; return; }
+    if(users[username].password!==password){ msg.textContent="Incorrect password"; msg.style.color="red"; return; }
+    currentUser=username;
+    msg.textContent="Sign In successful!"; msg.style.color="green";
+    document.getElementById('loginContainer').style.display='none';
+    document.getElementById('app').style.display='block';
+    initializeApp();
+});
+
+// Sign Out
+document.getElementById('signOutBtn').addEventListener('click', () => {
+    currentUser = null;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('loginContainer').style.display = 'block';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('loginMessage').textContent = '';
+});
+
+// Exit - return to login
+document.getElementById('exitBtn').addEventListener('click', () => {
+    if(confirm("Are you sure you want to exit?")){
+        currentUser = null;
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('loginContainer').style.display = 'block';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('loginMessage').textContent = 'You exited the app.';
+    }
+});
+</script>
+</body>
+</html>
